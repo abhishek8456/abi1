@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 class="mb-4">Admin Dashboard</h2>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card text-white bg-primary mb-3">
+                    <div class="card-header">Manage Questions</div>
+                    <div class="card-body">
+                        <h5 class="card-title">Question Bank</h5>
+                        <p class="card-text">Add, edit, or delete interview questions.</p>
+                        <a href="{{ url_for('manage_questions') }}" class="btn btn-light">Go to Questions</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-white bg-success mb-3">
+                    <div class="card-header">View Results</div>
+                    <div class="card-body">
+                        <h5 class="card-title">Candidate Results</h5>
+                        <p class="card-text">Review scores and feedback.</p>
+                        <a href="#" class="btn btn-light">View Results</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

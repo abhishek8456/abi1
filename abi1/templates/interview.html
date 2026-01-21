@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header">Camera Feed</div>
+            <div class="card-body text-center">
+                <video id="video-feed" autoplay muted style="width: 100%; border-radius: 10px;"></video>
+                <small class="text-muted">Proctoring Active</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">Interview In Progress | <span id="category-badge"
+                    class="badge bg-secondary">Category</span></div>
+            <div class="card-body">
+                <h4 id="question-text" class="mb-4">Loading Question...</h4>
+
+                <div class="mb-3">
+                    <label>Your Answer:</label>
+                    <textarea id="answer-text" class="form-control" rows="5"
+                        placeholder="Speak or type your answer here..."></textarea>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <button id="record-btn" class="btn btn-outline-danger" onclick="toggleRecording()">
+                        Start Recording
+                    </button>
+                    <button id="next-btn" class="btn btn-primary" onclick="submitAnswer()">Next Question</button>
+                    <button id="finish-btn" class="btn btn-success d-none" onclick="finishInterview()">Finish
+                        Interview</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentQuestionId = null;
+    let recognition;
+    let isRecording = false;
+
+    // Initialize Webcam
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => { document.getElementById('video-feed').srcObject = stream; })
+        .catch(err => console.error("Camera error:", err));
+
+    // Initialize Speech Recognition
+    if ('webkitSpeechRecognition' in window) {
+        recognition = new webkitSpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onresult = function (event) {
+            let finalTranscript = '';
+            for (let i = event.resultIndex; i < event.results.length; ++i) {
+                if (event.results[i].isFinal) {
+                    finalTranscript += event.results[i][0].transcript;
+                }
+            }
+            if (finalTranscript) {
+                document.getElementById('answer-text').value += finalTranscript + ' ';
+            }
+        };
+    } else {
+        alert("Speech Recognition not supported in this browser. Please use Chrome.");
+    }
+
+    function toggleRecording() {
+        if (!isRecording) {
+            recognition.start();
+            document.getElementById('record-btn').innerText = "Stop Recording";
+            document.getElementById('record-btn').classList.remove('btn-outline-danger');
+            document.getElementById('record-btn').classList.add('btn-danger');
+            isRecording = true;
+        } else {
+            recognition.stop();
+            document.getElementById('record-btn').innerText = "Start Recording";
+            document.getElementById('record-btn').classList.remove('btn-danger');
+            document.getElementById('record-btn').classList.add('btn-outline-danger');
+            isRecording = false;
+        }
+    }
+
+    function speakQuestion(text) {
+        if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    function loadNextQuestion() {
+        // Stop recording if active
+        if (isRecording) toggleRecording();
+        document.getElementById('answer-text').value = '';
+
+        fetch('/interview/get_question')
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'completed') {
+                    document.getElementById('question-text').innerText = "Interview Completed!";
+                    document.getElementById('next-btn').classList.add('d-none');
+                    document.getElementById('finish-btn').classList.remove('d-none');
+                    document.getElementById('answer-text').disabled = true;
+                    document.getElementById('record-btn').disabled = true;
+                } else {
+                    currentQuestionId = data.id;
+                    document.getElementById('question-text').innerText = data.text;
+                    document.getElementById('category-badge').innerText = data.category;
+                    speakQuestion(data.text);
+                }
+            });
+    }
+
+    function submitAnswer() {
+        const answer = document.getElementById('answer-text').value;
+        if (!answer.trim()) return alert("Please provide an answer.");
+
+        fetch('/interview/submit_answer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                question_id: currentQuestionId,
+                answer: answer
+            })
+        }).then(() => {
+            loadNextQuestion();
+        });
+    }
+
+    function finishInterview() {
+        window.location.href = "{{ url_for('interview_results') }}";
+    }
+
+    // Start
+    loadNextQuestion();
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="jumbotron text-center">
+    <h1 class="display-4">Welcome to AI Smart Interviewer</h1>
+    <p class="lead">Automate your interview process with Artificial Intelligence.</p>
+    <hr class="my-4">
+    <p>Get evaluated on relevance, sentiment, and confidence.</p>
+    <a class="btn btn-primary btn-lg" href="{{ url_for('register') }}" role="button">Get Started</a>
+</div>
+{% endblock %}

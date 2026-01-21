@@ -1,0 +1,8 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+mysql-connector-python
+textblob
+nltk
+scikit-learn
+python-dotenv

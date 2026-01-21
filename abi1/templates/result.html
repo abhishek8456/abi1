@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 class="mb-4 text-center">Interview Results</h2>
+
+        <div class="card mb-4 text-center">
+            <div class="card-header">Overall Performance</div>
+            <div class="card-body">
+                <h1 class="display-1 text-primary">{{ "%.1f"|format(interview.total_score) }}%</h1>
+                <p class="lead">Average Relevance Score</p>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+            </div>
+        </div>
+
+        <h3 class="mb-3">Detailed Breakdown</h3>
+        {% for result in results %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Question: {{ result.question.text }}</h5>
+                <p class="card-text"><strong>Your Answer:</strong> {{ result.user_answer_text }}</p>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="alert alert-info">Relevance: {{ "%.1f"|format(result.score_relevance) }}%</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="alert alert-warning">Sentiment: {{ "%.2f"|format(result.score_sentiment) }}</div>
+                    </div>
+                </div>
+                <div class="alert alert-secondary"><strong>AI Feedback:</strong> {{ result.feedback }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

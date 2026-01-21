@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 class="mb-4">Welcome, {{ current_user.username }}!</h2>
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">My Interviews</h5>
+                <p class="card-text">You haven't taken any interviews yet.</p>
+                <a href="{{ url_for('start_interview') }}" class="btn btn-success">Start New Interview</a>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5 class="card-title">Resume</h5>
+                {% if current_user.resume_text %}
+                <div class="alert alert-success">Resume uploaded!</div>
+                <details>
+                    <summary>View Parsed Content</summary>
+                    <p class="mt-2">{{ current_user.resume_text[:500] }}...</p>
+                </details>
+                {% else %}
+                <form action="{{ url_for('upload_resume') }}" method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="resume" class="form-label">Upload Resume (.txt)</label>
+                        <input class="form-control" type="file" id="resume" name="resume" accept=".txt">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Upload</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
